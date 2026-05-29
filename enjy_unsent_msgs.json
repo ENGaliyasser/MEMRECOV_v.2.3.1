@@ -1,0 +1,97 @@
+{
+  "file": "enjy_unsent_msgs.mem",
+  "size": "14.2kb",
+  "recovery": 100,
+  "status": "INTACT",
+  "warning": "recovered from a directory the sender thought was empty.",
+  "messages": [
+
+    {
+      "id": 1,
+      "sent": true,
+      "text": "ya enjy\n3amla eh\ntmnyni 3leki"
+    },
+    {
+      "id": 2,
+      "sent": true,
+      "text": "ya enjy\n3amla eh\ntmnyni 3leki"
+    },
+    {
+      "id": 3,
+      "sent": true,
+      "text": "ya enjy\n3amla eh\ntmnyni 3leki"
+    },
+    {
+      "id": 4,
+      "sent": true,
+      "text": "ya enjy\n3amla eh\ntmnyni 3leki"
+    },
+    {
+      "id": 5,
+      "sent": true,
+      "text": "ya enjy\n3amla eh\ntmnyni 3leki"
+    },
+    {
+      "id": 6,
+      "sent": true,
+      "text": "ya enjy\n3amla eh\ntmnyni 3leki",
+      "note": "6 times. same message. different days."
+    },
+
+    {
+      "id": 7,
+      "sent": true,
+      "text": "ya enjy\nma tegi nrg3 ntklm\n7ata lw msh bt7biny"
+    },
+
+    {
+      "id": 8,
+      "sent": false,
+      "text": "ya enjy\n3amla eh\nmsh btfkri tgrby ll mara l 15 malsh",
+      "deleted_after_seconds": 3,
+      "note": "typed. deleted. never sent."
+    }
+
+    {
+      "id": 9,
+      "sent": true,
+      "text": "ya enjy\n3amla eh\n3aiz a7kelk haga"
+    },
+    {
+      "id": 10,
+      "sent": true,
+      "text": "ya enjy\n3amla eh\n3aiz a7kelk haga"
+    },
+    {
+      "id":11,
+      "sent": true,
+      "text": "ya enjy\n3amla eh\n3aiz a7kelk haga"
+    },
+    {
+      "id": 12,
+      "sent": true,
+      "text": "ya enjy\n3amla eh\n3aiz a7kelk haga"
+    },
+    {
+      "id": 13,
+      "sent": true,
+      "text": "ya enjy\n3amla eh\n3aiz a7kelk haga"
+    },
+    {
+      "id": 14,
+      "sent": true,
+      "text": "ya enjy\n3amla eh\n3aiz a7kelk haga",
+      "note": "6 times. same message. different days."
+    }
+
+  ],
+
+  "file_end": {
+    "total_messages": 15,
+    "total_sent": 7,
+    "total_unsent": 8,
+    "most_deleted_message": "ya enjy — 3amla eh — tmnyni 3leki",
+    "conclusion": "none of these were lost. they were just never delivered.",
+    "note": "deleted alot messages that cant be rcovered"
+  }
+}

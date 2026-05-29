@@ -1,0 +1,72 @@
+/* ─── Tablet ─────────────────────────────────────── */
+
+@media (max-width: 900px) {
+  #app {
+    padding: 36px 32px 80px;
+  }
+}
+
+/* ─── Mobile ─────────────────────────────────────── */
+
+@media (max-width: 768px) {
+  html, body {
+    font-size: 13px;
+  }
+
+  #app {
+    padding: 20px 16px 60px;
+  }
+
+  .viewer {
+    padding: 20px 16px 60px;
+  }
+
+  /* Hide size/date columns on small screens */
+  .col-size,
+  .col-date {
+    display: none !important;
+  }
+
+  .col-file {
+    width: auto;
+    max-width: 58vw;
+  }
+
+  /* Full-width close button on mobile */
+  .close-btn {
+    width: 100%;
+    text-align: center;
+    padding: 14px;
+  }
+
+  /* Show tap buttons, hide keyboard hint */
+  .yn-buttons {
+    display: flex !important;
+  }
+
+  #keyboard-hint {
+    display: none;
+  }
+
+  /* Password input takes more width on mobile */
+  .pw-input {
+    width: 100px;
+  }
+}
+
+/* ─── Small mobile ───────────────────────────────── */
+
+@media (max-width: 400px) {
+  html, body {
+    font-size: 12px;
+  }
+
+  #app,
+  .viewer {
+    padding: 16px 12px 50px;
+  }
+
+  .col-file {
+    max-width: 50vw;
+  }
+}
