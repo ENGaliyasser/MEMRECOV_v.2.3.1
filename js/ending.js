@@ -1,6 +1,6 @@
 /* ─── ending.js ─────────────────────────────────────────────────────────
    Handles the final y/n prompt and both outcome sequences.
-   Called by viewer.js after enough files have been reviewed.
+   Called after the visitor chooses to continue from the file list.
 ──────────────────────────────────────────────────────────────────────── */
 
 window.endingTriggered = false;
@@ -15,7 +15,7 @@ window.startEnding = function () {
     terminal.innerHTML = '';
 
     const lines = [
-      { text: '> all files reviewed.',               cls: '' },
+      { text: '> all six files opened.',              cls: '' },
       { text: '>',                                   cls: '' },
       { text: '> enjy_face.mem: permanently lost.',  cls: 'amber' },
       { text: '> reason_she_left.mem: access denied.', cls: 'red' },
@@ -32,7 +32,7 @@ window.startEnding = function () {
         line.className = 'terminal-line' + (cls ? ' ' + cls : '');
         terminal.appendChild(line);
         _qt(line, text, speed);
-        line.scrollIntoView({ behavior: 'smooth' });
+        line.scrollIntoView({ behavior: window.recoveryScrollBehavior() });
       }, delay);
       delay += text.length * speed + 280;
     });
@@ -58,12 +58,10 @@ window.startEnding = function () {
       const yBtn = document.createElement('button');
       yBtn.className = 'yn-btn danger';
       yBtn.textContent = '[YES]  delete all';
-      yBtn.onclick = () => _handleChoice('y');
 
       const nBtn = document.createElement('button');
       nBtn.className = 'yn-btn';
       nBtn.textContent = '[NO]  keep them';
-      nBtn.onclick = () => _handleChoice('n');
 
       btnWrap.appendChild(yBtn);
       btnWrap.appendChild(nBtn);
@@ -71,9 +69,15 @@ window.startEnding = function () {
 
       // Keyboard listener
       function onKey(e) {
-        if (e.key === 'y' || e.key === 'Y') { document.removeEventListener('keydown', onKey); _handleChoice('y'); }
-        if (e.key === 'n' || e.key === 'N') { document.removeEventListener('keydown', onKey); _handleChoice('n'); }
+        if (e.key === 'y' || e.key === 'Y') choose('y');
+        if (e.key === 'n' || e.key === 'N') choose('n');
       }
+      function choose(choice) {
+        document.removeEventListener('keydown', onKey);
+        _handleChoice(choice);
+      }
+      yBtn.onclick = () => choose('y');
+      nBtn.onclick = () => choose('n');
       document.addEventListener('keydown', onKey);
 
     }, delay + 400);
@@ -118,7 +122,7 @@ function _endingYes(terminal) {
       l.className = 'terminal-line' + (cls ? ' ' + cls : '');
       terminal.appendChild(l);
       _qt(l, text, s);
-      l.scrollIntoView({ behavior: 'smooth' });
+      l.scrollIntoView({ behavior: window.recoveryScrollBehavior() });
       // Haptic punch on ERROR line
       if (text.startsWith('> ERROR') && navigator.vibrate) {
         navigator.vibrate([80, 40, 80, 40, 200]);
@@ -139,7 +143,7 @@ function _endingYes(terminal) {
     barLine.className = 'terminal-line amber';
     barLine.textContent = '> [                    ] 0%';
     terminal.appendChild(barLine);
-    barLine.scrollIntoView({ behavior: 'smooth' });
+    barLine.scrollIntoView({ behavior: window.recoveryScrollBehavior() });
 
     let p = 0;
     const iv = setInterval(() => {
@@ -172,22 +176,41 @@ function _finalCursor(terminal) {
   c.style.cursor = 'pointer';
   c.title = 'click';
   terminal.appendChild(c);
-  c.scrollIntoView({ behavior: 'smooth' });
+  c.scrollIntoView({ behavior: window.recoveryScrollBehavior() });
 
   let interacted = false;
+  let active = true;
 
   // ── Auto-fire ping after 8s OR on any click — same sequence either way ──
   const idleTimer = setTimeout(() => onActivate(), 8000);
 
+  function removeActivationListeners() {
+    terminal.removeEventListener('click', onActivate);
+    terminal.removeEventListener('touchend', onTouchEnd);
+  }
+
+  function onTouchEnd(e) {
+    e.preventDefault();
+    onActivate();
+  }
+
+  function onRebootKey(e) {
+    if (e.key !== 'r' && e.key !== 'R') return;
+    active = false;
+    clearTimeout(idleTimer);
+    removeActivationListeners();
+    document.removeEventListener('keydown', onRebootKey);
+    _reboot();
+  }
+
   // ── Click / tap: "are you still there?" → ping → no route to host ──
-  function onActivate(e) {
-    if (interacted) return;
+  function onActivate() {
+    if (!active || interacted) return;
     interacted = true;
     clearTimeout(idleTimer);
     c.classList.remove('cursor');
     c.style.cursor = 'default';
-    terminal.removeEventListener('click', onActivate);
-    terminal.removeEventListener('touchend', onActivate);
+    removeActivationListeners();
 
     if (navigator.vibrate) navigator.vibrate([30, 20, 30]);
 
@@ -195,25 +218,29 @@ function _finalCursor(terminal) {
     const youLine = document.createElement('div');
     youLine.className = 'terminal-line white';
     terminal.appendChild(youLine);
-    youLine.scrollIntoView({ behavior: 'smooth' });
+    youLine.scrollIntoView({ behavior: window.recoveryScrollBehavior() });
 
     _qt(youLine, 'are you still there?', 62, () => {
+      if (!active) return;
       // Step 2 — system tries to reach her
       setTimeout(() => {
+        if (!active) return;
         const pingLine = document.createElement('div');
         pingLine.className = 'terminal-line';
         terminal.appendChild(pingLine);
-        pingLine.scrollIntoView({ behavior: 'smooth' });
+        pingLine.scrollIntoView({ behavior: window.recoveryScrollBehavior() });
 
         _qt(pingLine, '> pinging enjy...', 22, () => {
+          if (!active) return;
           // Step 3 — animated dots: . → .. → ...
           const dotsLine = document.createElement('div');
           dotsLine.className = 'terminal-line';
           terminal.appendChild(dotsLine);
-          dotsLine.scrollIntoView({ behavior: 'smooth' });
+          dotsLine.scrollIntoView({ behavior: window.recoveryScrollBehavior() });
 
           let d = 0;
           const dotsIv = setInterval(() => {
+            if (!active) { clearInterval(dotsIv); return; }
             d++;
             dotsLine.textContent = '.'.repeat(d);
             if (d >= 3) {
@@ -221,28 +248,32 @@ function _finalCursor(terminal) {
 
               // Step 4 — no route to host (red, haptic)
               setTimeout(() => {
+                if (!active) return;
                 const errLine = document.createElement('div');
                 errLine.className = 'terminal-line red';
                 terminal.appendChild(errLine);
-                errLine.scrollIntoView({ behavior: 'smooth' });
+                errLine.scrollIntoView({ behavior: window.recoveryScrollBehavior() });
                 if (navigator.vibrate) navigator.vibrate([60, 30, 120]);
 
                 _qt(errLine, '> no route to host.', 26, () => {
+                  if (!active) return;
                   // Step 5 — the punch (amber, slow, 1.5s after error)
                   setTimeout(() => {
+                    if (!active) return;
                     const wasLine = document.createElement('div');
                     wasLine.className = 'terminal-line amber';
                     terminal.appendChild(wasLine);
-                    wasLine.scrollIntoView({ behavior: 'smooth' });
+                    wasLine.scrollIntoView({ behavior: window.recoveryScrollBehavior() });
 
                     _qt(wasLine, '> she was here.', 68, () => {
+                      if (!active) return;
                       // Final cursor
                       setTimeout(() => {
+                        if (!active) return;
                         const c2 = document.createElement('div');
                         c2.className = 'terminal-line cursor';
                         terminal.appendChild(c2);
-                        c2.scrollIntoView({ behavior: 'smooth' });
-                        _listenForReboot();
+                        c2.scrollIntoView({ behavior: window.recoveryScrollBehavior() });
                       }, 800);
                     });
                   }, 1500);
@@ -257,13 +288,10 @@ function _finalCursor(terminal) {
 
   // Listen on the whole terminal so any click/tap triggers it, not just the tiny cursor glyph
   terminal.addEventListener('click', onActivate);
-  terminal.addEventListener('touchend', function (e) {
-    e.preventDefault();
-    onActivate(e);
-  });
+  terminal.addEventListener('touchend', onTouchEnd);
 
   // ── Reboot: press r ─────────────────────────────────────────────────
-  _listenForReboot();
+  document.addEventListener('keydown', onRebootKey);
 }
 
 function _printLines(terminal, lines, speed, done) {
@@ -274,7 +302,7 @@ function _printLines(terminal, lines, speed, done) {
       l.className = 'terminal-line' + (cls ? ' ' + cls : '');
       terminal.appendChild(l);
       _qt(l, text, speed);
-      l.scrollIntoView({ behavior: 'smooth' });
+      l.scrollIntoView({ behavior: window.recoveryScrollBehavior() });
     }, delay);
     delay += text.length * speed + 260;
   });
@@ -295,18 +323,6 @@ function _qt(el, text, speed, callback) {
   }, speed);
 }
 
-// ── Reboot on 'r' ──────────────────────────────────────────────────────
-
-function _listenForReboot() {
-  function onKey(e) {
-    if (e.key === 'r' || e.key === 'R') {
-      document.removeEventListener('keydown', onKey);
-      _reboot();
-    }
-  }
-  document.addEventListener('keydown', onKey);
-}
-
 function _reboot() {
   const terminal = document.getElementById('terminal');
   terminal.style.transition = 'opacity 0.6s ease';
@@ -315,7 +331,8 @@ function _reboot() {
   setTimeout(() => {
     // Reset all state
     window.endingTriggered = false;
-    window.viewedFiles = new Set();
+    window.openedFiles = new Set();
+    window.extraMemoryUnlocked = false;
 
     // Close viewer if open
     const viewer = document.getElementById('viewer');

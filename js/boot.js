@@ -5,12 +5,16 @@
 
 // ─── Typewriter engine (public) ────────────────────────────────────────
 
+window.recoveryScrollBehavior = function () {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+};
+
 window.typewriter = function (element, text, speed, callback) {
   let i = 0;
   const iv = setInterval(() => {
     element.textContent += text[i] || '';
     i++;
-    element.scrollIntoView({ behavior: 'smooth' });
+    element.scrollIntoView({ behavior: window.recoveryScrollBehavior() });
     if (i >= text.length) {
       clearInterval(iv);
       if (callback) setTimeout(callback, 300);
@@ -24,7 +28,7 @@ window.typeLine = function (text, speed, delay, callback, colorClass) {
     line.className = 'terminal-line' + (colorClass ? ' ' + colorClass : '');
     document.getElementById('terminal').appendChild(line);
     window.typewriter(line, text, speed, callback);
-    line.scrollIntoView({ behavior: 'smooth' });
+    line.scrollIntoView({ behavior: window.recoveryScrollBehavior() });
   }, delay || 0);
 };
 
@@ -45,6 +49,8 @@ window.startBoot = function () {
     if (btn) btn.remove();
     t.innerHTML = '';
     window.startRecoveryInstant();
+    const firstFile = t.querySelector('.file-name-btn');
+    if (firstFile) firstFile.focus();
   }
 
   // Remove any leftover skip button from previous boot
@@ -53,7 +59,7 @@ window.startBoot = function () {
 
   const btn = document.createElement('button');
   btn.id = 'skip-btn';
-  btn.textContent = '[ skip ]';
+  btn.textContent = '[ skip boot and scan ]';
   btn.addEventListener('click', skipBoot);
   document.body.appendChild(btn);
 
@@ -94,7 +100,7 @@ window.startBoot = function () {
         if (bootSkipped) { clearInterval(iv); return; }
         el.textContent += text[i] || '';
         i++;
-        el.scrollIntoView({ behavior: 'smooth' });
+        el.scrollIntoView({ behavior: window.recoveryScrollBehavior() });
         if (i >= text.length) clearInterval(iv);
       }, speed);
     }, lineDelay);
@@ -106,9 +112,7 @@ window.startBoot = function () {
   // Hand off to recovery module
   const finalTid = setTimeout(() => {
     if (bootSkipped) return;
-    const btn = document.getElementById('skip-btn');
-    if (btn) btn.remove();
-    window.startRecovery();
+    window.startRecovery(() => bootSkipped, () => btn.remove());
   }, cumulativeDelay + 600);
   bootTimers.push(finalTid);
 };

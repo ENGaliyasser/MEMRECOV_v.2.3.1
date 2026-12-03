@@ -41,7 +41,7 @@ html, body {
   right: 22px;
   background: transparent;
   border: 1px solid #1a3a1a;
-  color: #1a6a1a;
+  color: #73c973;
   font-family: 'JetBrains Mono', 'Courier New', monospace;
   font-size: 12px;
   padding: 4px 10px;
@@ -53,6 +53,10 @@ html, body {
 #skip-btn:hover {
   border-color: var(--text-primary);
   color: var(--text-primary);
+}
+button:focus-visible, .pw-input:focus-visible, .command-input:focus-visible, .viewer:focus-visible {
+  outline: 2px solid var(--text-white);
+  outline-offset: 3px;
 }
 
 /* ─── Terminal lines ──────────────────────────────── */
@@ -88,6 +92,17 @@ html, body {
   color: var(--cursor);
 }
 
+.memory-cursor {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  min-width: 44px;
+  min-height: 44px;
+  text-align: left;
+}
+
 /* ─── File table ──────────────────────────────────── */
 
 .file-table-header {
@@ -112,6 +127,9 @@ html, body {
 .col-status { flex: 1; }
 
 .file-name-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
   background: none;
   border: none;
   font-family: inherit;
@@ -127,6 +145,20 @@ html, body {
 }
 
 .file-name-btn:hover { text-decoration: underline; text-underline-offset: 3px; }
+.file-label { overflow: hidden; text-overflow: ellipsis; }
+.file-opened { flex-shrink: 0; color: var(--text-primary); }
+
+.command-hint { margin-top: 16px; color: var(--text-amber); }
+.command-form { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.command-input {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--text-primary);
+  color: var(--text-primary);
+  font: inherit;
+  width: 140px;
+}
+.continue-ending { margin: 8px 0; }
 
 /* ─── Viewer overlay ──────────────────────────────── */
 
@@ -191,8 +223,8 @@ html, body {
 .pw-row {
   display: flex;
   align-items: center;
-  flex-wrap: nowrap;
-  gap: 0;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .pw-input {
@@ -203,17 +235,25 @@ html, body {
   font-family: 'JetBrains Mono', 'Courier New', monospace;
   font-size: inherit;
   line-height: inherit;
-  outline: none;
   caret-color: var(--text-primary);
   width: 160px;
   padding: 0 4px;
   letter-spacing: 3px;
 }
 
-/* ─── Y/N ending buttons (mobile only) ───────────── */
+.pw-submit {
+  background: transparent;
+  border: 1px solid var(--text-primary);
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+  padding: 2px 8px;
+}
+
+/* ─── Y/N ending buttons ─────────────────────────── */
 
 .yn-buttons {
-  display: none;
+  display: flex;
   gap: 16px;
   margin-top: 28px;
 }

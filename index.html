@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MEMRECOV v2.3.1</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='3' fill='%23000000'/%3E%3Ctext x='2' y='24' font-family='monospace' font-size='20' font-weight='700' fill='%2300FF41'%3E%3E_%3C/text%3E%3C/svg%3E">
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/terminal.css">
   <link rel="stylesheet" href="css/glitch.css">
   <link rel="stylesheet" href="css/responsive.css">
@@ -14,7 +13,7 @@
 <body>
   <div id="app">
     <div id="terminal" class="terminal"></div>
-    <div id="viewer" class="viewer hidden">
+    <div id="viewer" class="viewer hidden" role="dialog" tabindex="-1">
       <div id="viewer-content" class="viewer-content"></div>
     </div>
   </div>
@@ -27,6 +26,7 @@
   <script src="js/files/reason_she_left.js"></script>
   <script src="js/files/enjy_unsent.js"></script>
   <script src="js/files/enjy_records.js"></script>
+  <script src="js/files/still_here.js"></script>
 
   <!-- Core scripts — loaded in dependency order -->
   <script src="js/ending.js"></script>

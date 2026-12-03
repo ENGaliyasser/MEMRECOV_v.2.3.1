@@ -3,18 +3,26 @@
    openFile(id) dispatches to the correct renderer based on file type.
 ──────────────────────────────────────────────────────────────────────── */
 
-window.viewedFiles = new Set();
+window.openedFiles = new Set();
+let viewerOpener = null;
 
 window.openFile = function (fileId) {
-  const file = window.FILES.find(f => f.id === fileId);
+  const file = window.FILES.find(f => f.id === fileId) ||
+    (fileId === window.EXTRA_FILE.id && window.isMemoryUnlocked() ? window.EXTRA_FILE : null);
   if (!file) return;
 
   const viewer  = document.getElementById('viewer');
   const content = document.getElementById('viewer-content');
 
+  viewerOpener = document.activeElement;
+  viewer.setAttribute('aria-label', 'Opening ' + file.label);
   viewer.classList.remove('hidden');
   content.innerHTML = '';
   content.classList.remove('glitch-active');
+  viewer.focus();
+
+  window.openedFiles.add(file.id);
+  window.updateRecoveryProgress();
 
   switch (file.type) {
     case 'clean':     _renderClean(file, content);     break;
@@ -32,7 +40,9 @@ window.closeViewer = function () {
   viewer.classList.add('hidden');
   viewer.classList.remove('scanlines', 'wa-mode');
   document.getElementById('viewer-content').innerHTML = '';
-  _checkEnding();
+  window.updateRecoveryProgress();
+  if (!window.endingTriggered && viewerOpener && viewerOpener.isConnected) viewerOpener.focus();
+  viewerOpener = null;
 };
 
 // ─── Shared utilities ──────────────────────────────────────────────────
@@ -72,12 +82,9 @@ function _addCloseBtn(container) {
   const btn = document.createElement('button');
   btn.className = 'close-btn';
   btn.textContent = '[  close  ]';
-  btn.onclick = () => {
-    window.viewedFiles.add(container.dataset.fileId);
-    window.closeViewer();
-  };
+  btn.onclick = () => window.closeViewer();
   container.appendChild(btn);
-  btn.scrollIntoView({ behavior: 'smooth' });
+  btn.scrollIntoView({ behavior: window.recoveryScrollBehavior() });
 }
 
 function _revealLines(container, lines, startDelay, interval, done) {
@@ -93,18 +100,11 @@ function _revealLines(container, lines, startDelay, interval, done) {
       el.className = 'viewer-line' + (cls ? ' ' + cls : '');
       el.textContent = text !== '' ? text : '\u00a0';
       container.appendChild(el);
-      el.scrollIntoView({ behavior: 'smooth' });
+      el.scrollIntoView({ behavior: window.recoveryScrollBehavior() });
     }, d);
     d += interval || 80;
   });
   if (done) setTimeout(done, d + 200);
-}
-
-function _checkEnding() {
-  if (window.endingTriggered) return;
-  if (window.viewedFiles.size >= window.FILES.length) {
-    window.startEnding();
-  }
 }
 
 // ─── Render: CLEAN (100%) ──────────────────────────────────────────────
@@ -114,7 +114,6 @@ function _renderClean(file, container) {
   _vHeader(container, file, '');   // inherits green
   const lines = window.FILE_CONTENTS[file.id] || [];
   _revealLines(container, lines, 200, 85, () => {
-    window.viewedFiles.add(file.id);
     _addCloseBtn(container);
   });
 }
@@ -126,7 +125,6 @@ function _renderPartial(file, container) {
   _vHeader(container, file, 'amber');
   const lines = window.FILE_CONTENTS[file.id] || [];
   _revealLines(container, lines, 200, 90, () => {
-    window.viewedFiles.add(file.id);
     _addCloseBtn(container);
   });
 }
@@ -148,7 +146,6 @@ function _renderCorrupted(file, container) {
   const lines = window.FILE_CONTENTS[file.id] || [];
   _revealLines(container, lines, 300, 55, () => {
     document.getElementById('viewer').classList.remove('scanlines');
-    window.viewedFiles.add(file.id);
     _addCloseBtn(container);
   });
 }
@@ -215,7 +212,7 @@ function _renderEmpty(file, container) {
     faceGrid = document.createElement('div');
     faceGrid.className = 'face-grid';
     container.appendChild(faceGrid);
-    faceGrid.scrollIntoView({ behavior: 'smooth' });
+    faceGrid.scrollIntoView({ behavior: window.recoveryScrollBehavior() });
 
     sequence.forEach((entry, i) => {
       setTimeout(() => {
@@ -241,7 +238,7 @@ function _renderEmpty(file, container) {
   setTimeout(() => {
     _vLine(container, '\u00a0', '');
     const e = _vLine(container, 'ERROR: fragment integrity compromised. collapsing.', 'red');
-    e.scrollIntoView({ behavior: 'smooth' });
+    e.scrollIntoView({ behavior: window.recoveryScrollBehavior() });
   }, 4900);
 
   setTimeout(() => {
@@ -318,7 +315,6 @@ function _renderEmpty(file, container) {
   }, listT); listT += 2800;
 
   setTimeout(() => {
-    window.viewedFiles.add(file.id);
     _addCloseBtn(container);
   }, listT);
 }
@@ -336,6 +332,7 @@ function _renderDenied(file, container) {
   _vLine(container, '\u00a0', '');
   _vLine(container, 'this file requires authorization.', '');
   _vLine(container, '\u00a0', '');
+  _addCloseBtn(container);
 
   let attempts = 0;
 
@@ -345,36 +342,41 @@ function _renderDenied(file, container) {
       _vLine(container, 'this file cannot be opened.', 'amber');
       _vLine(container, 'some things are not recoverable through software.', 'amber');
       _vLine(container, '\u00a0', '');
-      setTimeout(() => {
-        window.viewedFiles.add(file.id);
-        _addCloseBtn(container);
-      }, 400);
       return;
     }
 
-    const row = document.createElement('div');
+    const row = document.createElement('form');
     row.className = 'viewer-line pw-row';
     container.appendChild(row);
-    row.scrollIntoView({ behavior: 'smooth' });
+    row.scrollIntoView({ behavior: window.recoveryScrollBehavior() });
 
-    const label = document.createElement('span');
+    const label = document.createElement('label');
     label.textContent = 'enter password: ';
+    label.htmlFor = 'denied-password';
     row.appendChild(label);
 
     const input = document.createElement('input');
     input.type = 'password';
+    input.id = 'denied-password';
     input.autocomplete = 'off';
     input.className = 'pw-input';
     row.appendChild(input);
 
-    setTimeout(() => input.focus(), 60);
+    const submit = document.createElement('button');
+    submit.type = 'submit';
+    submit.className = 'pw-submit';
+    submit.textContent = '[ enter ]';
+    row.appendChild(submit);
 
-    input.addEventListener('keydown', function onEnter(e) {
-      if (e.key !== 'Enter') return;
-      input.removeEventListener('keydown', onEnter);
+    setTimeout(() => { if (row.isConnected) input.focus(); }, 60);
+
+    row.addEventListener('submit', function onSubmit(e) {
+      e.preventDefault();
+      row.removeEventListener('submit', onSubmit);
 
       const pw = input.value || '';
       input.remove();
+      submit.remove();
 
       // Replace with block display
       const pwDisplay = document.createElement('span');
@@ -385,11 +387,12 @@ function _renderDenied(file, container) {
       attempts++;
 
       setTimeout(() => {
+        if (!row.isConnected) return;
         if (navigator.vibrate) navigator.vibrate(180);
         _vLine(container, '> incorrect.', 'red');
         _vLine(container, '\u00a0', '');
-        container.lastChild.scrollIntoView({ behavior: 'smooth' });
-        setTimeout(prompt, 600);
+        container.lastChild.scrollIntoView({ behavior: window.recoveryScrollBehavior() });
+        setTimeout(() => { if (row.isConnected) prompt(); }, 600);
       }, 350);
     });
   }
@@ -417,11 +420,9 @@ function _renderWhatsApp(file, container) {
   const backBtn = document.createElement('button');
   backBtn.className = 'wa-back';
   backBtn.title = 'Close';
+  backBtn.setAttribute('aria-label', 'Close');
   backBtn.textContent = '←';
-  backBtn.onclick = () => {
-    window.viewedFiles.add(file.id);
-    window.closeViewer();
-  };
+  backBtn.onclick = () => window.closeViewer();
 
   const avatar = document.createElement('div');
   avatar.className = 'wa-avatar';
@@ -692,7 +693,6 @@ function _renderWhatsApp(file, container) {
     msgArea.appendChild(note);
     msgArea.scrollTop = msgArea.scrollHeight;
     requestAnimationFrame(() => requestAnimationFrame(() => note.classList.add('visible')));
-    window.viewedFiles.add(file.id);
   }, delay + 800);
 }
 
@@ -714,11 +714,11 @@ function _renderRecords(file, container) {
   const backBtn = document.createElement('button');
   backBtn.className = 'wa-back';
   backBtn.title = 'Close';
+  backBtn.setAttribute('aria-label', 'Close');
   backBtn.textContent = '←';
   backBtn.onclick = () => {
     // Stop any playing audio before closing
     document.querySelectorAll('.wa-active-audio').forEach(a => a.pause());
-    window.viewedFiles.add(file.id);
     window.closeViewer();
   };
 
@@ -807,7 +807,6 @@ function _renderRecords(file, container) {
     msgArea.appendChild(note);
     msgArea.scrollTop = msgArea.scrollHeight;
     requestAnimationFrame(() => requestAnimationFrame(() => note.classList.add('visible')));
-    window.viewedFiles.add(file.id);
   }, delay + 600);
 }
 
