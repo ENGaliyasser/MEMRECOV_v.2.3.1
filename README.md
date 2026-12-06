@@ -9,7 +9,8 @@ Open `index.html` in a browser; no server or internet connection is required.
 - The counter and check marks track the six original files as soon as they are opened.
   An optional hidden memory does not change the six-file counter.
 - After opening the six original files, choose **continue to ending** when ready.
-  Choose the ending using the buttons or the Y/N keys.
+  Choose the ending using the buttons or the Y/N keys. After the final message,
+  use **restart** or press R to replay.
 - The command prompt offers an optional discovery. Its hint is on the file screen.
 - Reduced-motion preferences reduce visual animations and smooth scrolling. The
   story's timed reveals remain in place.

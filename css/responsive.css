@@ -5,12 +5,13 @@
     padding: 36px 32px 80px;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
@@ -18,15 +19,28 @@
 
 @media (max-width: 768px) {
   html, body {
-    font-size: 13px;
+    font-size: 14px;
   }
 
   #app {
     padding: 20px 16px 60px;
   }
 
+  body.booting #app {
+    padding-top: 68px;
+  }
+
   .viewer {
     padding: 20px 16px 60px;
+    padding-bottom: max(60px, env(safe-area-inset-bottom));
+  }
+
+  #skip-btn {
+    top: max(12px, env(safe-area-inset-top));
+    right: max(12px, env(safe-area-inset-right));
+    min-height: 44px;
+    padding: 8px 12px;
+    background: var(--bg);
   }
 
   /* Hide size/date columns on small screens */
@@ -36,8 +50,36 @@
   }
 
   .col-file {
-    width: auto;
-    max-width: 58vw;
+    width: 100%;
+    max-width: none;
+    white-space: normal;
+  }
+
+  .file-table-header .col-status {
+    display: none;
+  }
+
+  .file-row-item {
+    display: block;
+    padding: 6px 0;
+    border-bottom: 1px solid #1a3a1a;
+  }
+
+  .file-name-btn {
+    min-height: 44px;
+    padding: 5px 0;
+    white-space: normal;
+    overflow: visible;
+  }
+
+  .file-label {
+    overflow: visible;
+    overflow-wrap: anywhere;
+  }
+
+  .col-status {
+    padding-bottom: 4px;
+    overflow-wrap: anywhere;
   }
 
   /* Full-width close button on mobile */
@@ -50,6 +92,7 @@
   /* Show tap buttons, hide keyboard hint */
   .yn-buttons {
     display: flex !important;
+    flex-direction: column;
   }
 
   #keyboard-hint {
@@ -58,23 +101,30 @@
 
   /* Password input takes more width on mobile */
   .pw-input {
-    width: 100px;
+    width: min(160px, 100%);
+  }
+
+  .pw-input,
+  .command-input {
+    font-size: 16px;
+    min-height: 44px;
+  }
+
+  .pw-submit {
+    min-height: 44px;
+    padding: 8px 12px;
   }
 }
 
 /* ─── Small mobile ───────────────────────────────── */
 
 @media (max-width: 400px) {
-  html, body {
-    font-size: 12px;
-  }
-
-  #app,
-  .viewer {
+  #app {
     padding: 16px 12px 50px;
   }
 
-  .col-file {
-    max-width: 50vw;
+  .viewer {
+    padding: 16px 12px 50px;
+    padding-bottom: max(50px, env(safe-area-inset-bottom));
   }
 }

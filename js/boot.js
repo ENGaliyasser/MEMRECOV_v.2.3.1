@@ -37,6 +37,7 @@ window.typeLine = function (text, speed, delay, callback, colorClass) {
 window.startBoot = function () {
   const t = document.getElementById('terminal');
   t.innerHTML = ''; // clear on reboot
+  document.body.classList.add('booting');
 
   // ── Skip button ──────────────────────────────────────────────────────
   const bootTimers = [];
@@ -47,6 +48,7 @@ window.startBoot = function () {
     bootTimers.forEach(id => clearTimeout(id));
     const btn = document.getElementById('skip-btn');
     if (btn) btn.remove();
+    document.body.classList.remove('booting');
     t.innerHTML = '';
     window.startRecoveryInstant();
     const firstFile = t.querySelector('.file-name-btn');
@@ -112,7 +114,10 @@ window.startBoot = function () {
   // Hand off to recovery module
   const finalTid = setTimeout(() => {
     if (bootSkipped) return;
-    window.startRecovery(() => bootSkipped, () => btn.remove());
+    window.startRecovery(() => bootSkipped, () => {
+      btn.remove();
+      document.body.classList.remove('booting');
+    });
   }, cumulativeDelay + 600);
   bootTimers.push(finalTid);
 };

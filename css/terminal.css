@@ -250,6 +250,8 @@ button:focus-visible, .pw-input:focus-visible, .command-input:focus-visible, .vi
   padding: 2px 8px;
 }
 
+.restart-btn { margin-top: 16px; }
+
 /* ─── Y/N ending buttons ─────────────────────────── */
 
 .yn-buttons {

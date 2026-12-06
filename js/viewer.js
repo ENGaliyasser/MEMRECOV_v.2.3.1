@@ -55,6 +55,12 @@ function _vLine(container, text, cls) {
   return el;
 }
 
+function _appendMessage(area, element) {
+  const follow = area.scrollHeight - area.scrollTop - area.clientHeight <= 48;
+  area.appendChild(element);
+  if (follow) area.scrollTop = area.scrollHeight;
+}
+
 function _vHeader(container, file, recoveryCls) {
   _vLine(container, 'MEMRECOV > opening ' + file.label, '');
   _vLine(container, '─'.repeat(44), 'dim');
@@ -486,8 +492,7 @@ function _renderWhatsApp(file, container) {
         const sysNote = document.createElement('div');
         sysNote.className = 'wa-system-msg wa-inline-note';
         sysNote.textContent = msg.text;
-        msgArea.appendChild(sysNote);
-        msgArea.scrollTop = msgArea.scrollHeight;
+        _appendMessage(msgArea, sysNote);
       }, delay);
       delay += 500;
       return;
@@ -500,8 +505,7 @@ function _renderWhatsApp(file, container) {
         const sep = document.createElement('div');
         sep.className = 'wa-date-sep';
         sep.textContent = sepDate;
-        msgArea.appendChild(sep);
-        msgArea.scrollTop = msgArea.scrollHeight;
+        _appendMessage(msgArea, sep);
       }, delay);
       delay += 350;
       lastDate = msg.date;
@@ -526,8 +530,7 @@ function _renderWhatsApp(file, container) {
         meta.appendChild(timeEl);
         bubble.appendChild(meta);
         wrap.appendChild(bubble);
-        msgArea.appendChild(wrap);
-        msgArea.scrollTop = msgArea.scrollHeight;
+        _appendMessage(msgArea, wrap);
       }, delay);
       delay += 50;
       return;
@@ -561,8 +564,7 @@ function _renderWhatsApp(file, container) {
         bubble.appendChild(textEl);
         bubble.appendChild(meta);
         wrap.appendChild(bubble);
-        msgArea.appendChild(wrap);
-        msgArea.scrollTop = msgArea.scrollHeight;
+        _appendMessage(msgArea, wrap);
       }, delay);
       delay += 600;
       return;
@@ -584,8 +586,7 @@ function _renderWhatsApp(file, container) {
         dots.appendChild(s);
       });
       typingWrap.appendChild(dots);
-      msgArea.appendChild(typingWrap);
-      msgArea.scrollTop = msgArea.scrollHeight;
+      _appendMessage(msgArea, typingWrap);
     }, delay);
 
     delay += typingMs;
@@ -617,8 +618,7 @@ function _renderWhatsApp(file, container) {
         meta.appendChild(timeEl);
         bubble.appendChild(meta);
         wrap.appendChild(bubble);
-        msgArea.appendChild(wrap);
-        msgArea.scrollTop = msgArea.scrollHeight;
+        _appendMessage(msgArea, wrap);
       }, delay);
       delay += 220;
 
@@ -676,8 +676,7 @@ function _renderWhatsApp(file, container) {
             bubble.appendChild(meta);
           }
           wrap.appendChild(bubble);
-          msgArea.appendChild(wrap);
-          msgArea.scrollTop = msgArea.scrollHeight;
+          _appendMessage(msgArea, wrap);
         }, delay + pi * 160);
       });
 
@@ -690,8 +689,7 @@ function _renderWhatsApp(file, container) {
     const note = document.createElement('div');
     note.className = 'wa-end-note';
     note.textContent = '13 messages recovered. ~60 corrupted or deleted.';
-    msgArea.appendChild(note);
-    msgArea.scrollTop = msgArea.scrollHeight;
+    _appendMessage(msgArea, note);
     requestAnimationFrame(() => requestAnimationFrame(() => note.classList.add('visible')));
   }, delay + 800);
 }
@@ -782,8 +780,7 @@ function _renderRecords(file, container) {
         const sep = document.createElement('div');
         sep.className = 'wa-date-sep';
         sep.textContent = sepDate;
-        msgArea.appendChild(sep);
-        msgArea.scrollTop = msgArea.scrollHeight;
+        _appendMessage(msgArea, sep);
       }, delay);
       delay += 260;
       lastDate = msg.date;
@@ -792,8 +789,7 @@ function _renderRecords(file, container) {
     // Build and insert voice bubble
     setTimeout(() => {
       const wrap = msg.corrupted ? _buildCorruptedVoiceBubble(msg) : _buildVoiceBubble(msg);
-      msgArea.appendChild(wrap);
-      msgArea.scrollTop = msgArea.scrollHeight;
+      _appendMessage(msgArea, wrap);
     }, delay);
 
     delay += msg.corrupted ? 70 : 180;
@@ -804,8 +800,7 @@ function _renderRecords(file, container) {
     const note = document.createElement('div');
     note.className = 'wa-end-note';
     note.textContent = '10 voice messages recovered. 51 corrupted or lost.';
-    msgArea.appendChild(note);
-    msgArea.scrollTop = msgArea.scrollHeight;
+    _appendMessage(msgArea, note);
     requestAnimationFrame(() => requestAnimationFrame(() => note.classList.add('visible')));
   }, delay + 600);
 }
@@ -876,6 +871,11 @@ function _buildVoiceBubble(msg) {
   // Audio element
   const audio = new Audio('records/' + encodeURIComponent(msg.file).replace(/%20/g, '%20'));
   audio.preload = 'metadata';
+  bubble.appendChild(audio);
+  const playbackError = document.createElement('div');
+  playbackError.className = 'wa-playback-error';
+  playbackError.setAttribute('role', 'status');
+  bubble.appendChild(playbackError);
 
   audio.addEventListener('loadedmetadata', () => {
     const d = isFinite(audio.duration) ? audio.duration : 0;
@@ -894,18 +894,27 @@ function _buildVoiceBubble(msg) {
       if (a !== audio) { a.pause(); }
     });
     audio.classList.add('wa-active-audio');
+    playbackError.textContent = '';
     const p = audio.play();
-    if (p) p.catch(() => { playing = false; playBtn.textContent = '▶'; });
+    if (p) p.catch(() => {
+      playing = false;
+      playBtn.textContent = '▶';
+      playBtn.setAttribute('aria-label', 'Play voice message');
+      audio.classList.remove('wa-active-audio');
+      playbackError.textContent = 'Unable to play this voice message.';
+    });
   });
 
   audio.addEventListener('play', () => {
     playing = true;
     playBtn.textContent = '⏸';
+    playBtn.setAttribute('aria-label', 'Pause voice message');
   });
 
   audio.addEventListener('pause', () => {
     playing = false;
     playBtn.textContent = '▶';
+    playBtn.setAttribute('aria-label', 'Play voice message');
     audio.classList.remove('wa-active-audio');
   });
 

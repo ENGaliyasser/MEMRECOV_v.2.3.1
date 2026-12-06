@@ -194,13 +194,16 @@ function _finalCursor(terminal) {
     onActivate();
   }
 
-  function onRebootKey(e) {
-    if (e.key !== 'r' && e.key !== 'R') return;
+  function restart() {
     active = false;
     clearTimeout(idleTimer);
     removeActivationListeners();
     document.removeEventListener('keydown', onRebootKey);
     _reboot();
+  }
+
+  function onRebootKey(e) {
+    if (e.key === 'r' || e.key === 'R') restart();
   }
 
   // ── Click / tap: "are you still there?" → ping → no route to host ──
@@ -274,6 +277,12 @@ function _finalCursor(terminal) {
                         c2.className = 'terminal-line cursor';
                         terminal.appendChild(c2);
                         c2.scrollIntoView({ behavior: window.recoveryScrollBehavior() });
+                        const restartBtn = document.createElement('button');
+                        restartBtn.className = 'pw-submit restart-btn';
+                        restartBtn.textContent = '[ restart ]';
+                        restartBtn.onclick = restart;
+                        terminal.appendChild(restartBtn);
+                        restartBtn.scrollIntoView({ behavior: window.recoveryScrollBehavior() });
                       }, 800);
                     });
                   }, 1500);

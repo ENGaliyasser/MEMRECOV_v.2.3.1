@@ -133,7 +133,7 @@ function _recoveryAreas(t) {
     event.preventDefault();
     const command = input.value.trim().toLowerCase();
     result.textContent = command === 'remember'
-      ? '> for a moment, you were home to someone.'
+      ? '> for a moment, you were home to me.'
       : '> command not recognized.';
     input.value = '';
   });
