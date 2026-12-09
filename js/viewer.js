@@ -380,15 +380,24 @@ function _renderDenied(file, container) {
       e.preventDefault();
       row.removeEventListener('submit', onSubmit);
 
-      const pw = input.value || '';
+      const pw = (input.value || '').trim().toLowerCase().replace(/\s+/g, ' ');
       input.remove();
       submit.remove();
 
       // Replace with block display
       const pwDisplay = document.createElement('span');
       pwDisplay.style.letterSpacing = '3px';
-      pwDisplay.textContent = '█'.repeat(Math.max(pw.length, 3));
+      pwDisplay.textContent = '█'.repeat(Math.max(input.value.length, 3));
       row.appendChild(pwDisplay);
+
+      if (pw === 'i love u') {
+        sessionStorage.setItem('memrecov_return_files', Array.from(window.openedFiles).join(','));
+        sessionStorage.setItem('memrecov_return_extra', window.extraMemoryUnlocked ? '1' : '0');
+        window.closeViewer();
+        sessionStorage.setItem('memrecov_reason_unlocked', '1');
+        window.location.assign('reason.html');
+        return;
+      }
 
       attempts++;
 

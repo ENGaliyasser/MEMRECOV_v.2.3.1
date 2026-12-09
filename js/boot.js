@@ -123,5 +123,23 @@ window.startBoot = function () {
 };
 
 document.addEventListener('DOMContentLoaded', () => {
+  if (sessionStorage.getItem('memrecov_return_to_archive') === '1') {
+    sessionStorage.removeItem('memrecov_return_to_archive');
+    const savedFiles = sessionStorage.getItem('memrecov_return_files');
+    const savedExtra = sessionStorage.getItem('memrecov_return_extra');
+    sessionStorage.removeItem('memrecov_return_files');
+    sessionStorage.removeItem('memrecov_return_extra');
+
+    if (savedFiles !== null) {
+      const fileIds = savedFiles.split(',');
+      window.openedFiles = new Set(window.FILES.filter(file => fileIds.indexOf(file.id) !== -1).map(file => file.id));
+    }
+    window.extraMemoryUnlocked = savedExtra === '1';
+    window.startRecoveryInstant();
+    const reasonFile = document.querySelector('[data-file-id="reason_she_left"] .file-name-btn');
+    if (reasonFile) reasonFile.focus();
+    return;
+  }
+
   window.startBoot();
 });
