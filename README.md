@@ -15,3 +15,11 @@ Open `index.html` in a browser; no server or internet connection is required.
 - The command prompt offers an optional discovery. Its hint is on the file screen.
 - Reduced-motion preferences reduce visual animations and smooth scrolling. The
   story's timed reveals remain in place.
+- The site checks `site-version.json` on each hosted page load. If the deployed
+  HTML is stale, it quietly attempts one cache-busted reload and removes the
+  temporary URL parameters after the current version loads. This cannot update a
+  tab that was already open before a deployment, and GitHub Pages does not let
+  this repo set HTTP cache headers.
+- When deploying changed files, bump the version in `site-version.json`, the
+  `build` value on each `js/update-check.js` tag, the asset URLs in both HTML pages,
+  and `ASSET_CACHE_VERSION` in `js/viewer.js`.

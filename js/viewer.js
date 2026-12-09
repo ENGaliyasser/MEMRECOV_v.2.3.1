@@ -5,6 +5,12 @@
 
 window.openedFiles = new Set();
 let viewerOpener = null;
+const ASSET_CACHE_VERSION = '20261210-2';
+
+function _cacheBustedAsset(path) {
+  const separator = path.indexOf('?') === -1 ? '?' : '&';
+  return path + separator + 'v=' + ASSET_CACHE_VERSION;
+}
 
 window.openFile = function (fileId) {
   const file = window.FILES.find(f => f.id === fileId) ||
@@ -226,7 +232,7 @@ function _renderEmpty(file, container) {
         item.className = 'face-grid-item';
         if (entry.real) {
           const img = document.createElement('img');
-          img.src = entry.src;
+          img.src = _cacheBustedAsset(entry.src);
           img.className = 'face-grid-img';
           item.appendChild(img);
         } else {
@@ -878,7 +884,7 @@ function _buildVoiceBubble(msg) {
   bubble.appendChild(meta);
 
   // Audio element
-  const audio = new Audio('records/' + encodeURIComponent(msg.file).replace(/%20/g, '%20'));
+  const audio = new Audio(_cacheBustedAsset('records/' + encodeURIComponent(msg.file).replace(/%20/g, '%20')));
   audio.preload = 'metadata';
   bubble.appendChild(audio);
   const playbackError = document.createElement('div');
