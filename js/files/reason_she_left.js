@@ -1,7 +1,7 @@
 window.FILE_CONTENTS = window.FILE_CONTENTS || {};
 
 window.FILE_CONTENTS['reason_she_left'] = [
-  { text: 'You loved her with a love that would never exist again.', type: 'white' },
+  { text: 'You loved her with a love that would never exist.', type: 'white' },
   { text: 'That is why this relationship was doomed from the beginning.', type: 'white' },
   { text: 'It was written in history.', type: 'white' },
   { text: 'A love that deep was always going to be doomed.', type: 'white' },
